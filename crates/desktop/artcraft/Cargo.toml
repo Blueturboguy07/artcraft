@@ -66,6 +66,10 @@ url.workspace = true
 tauri-plugin-http = { path = "../../vendor/tauri-plugin-http" }
 tauri-plugin-opener = "2"
 
+# The Dock menu entry of "Report a Bug" (services/report_a_bug/publik_dock.rs).
+[target."cfg(target_os = \"macos\")".dependencies]
+objc2 = "0.6"
+
 # # Transparent title bar on MacOS
 # # NB: See the notes here:
 # # https://v2.tauri.app/learn/window-customization/

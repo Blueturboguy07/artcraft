@@ -74,10 +74,11 @@ use crate::services::publik::commands::publik_mark_first_card_shown_command::pub
 use crate::services::publik::commands::publik_set_own_key_command::publik_set_own_key_command;
 use crate::services::publik::commands::publik_speech_command::publik_speech_command;
 use crate::services::publik::commands::publik_transcribe_command::publik_transcribe_command;
-use crate::services::publik::gate::publik_gate_window::{handle_gate_request, run_gate, PublikGate, GATE_SCHEME};
+use crate::services::publik::gate::publik_gate_window::{handle_gate_request, run_gate, PublikGate, GATE_SCHEME, REPORT_PATH};
 use crate::services::publik::state::publik_ai_state::PublikAiState;
 use crate::services::publik::state::publik_app_info::publik_app_info;
 use crate::services::publik::state::publik_local_store::PublikLocalStore;
+use crate::services::report_a_bug;
 
 /// Every AI request goes through publik API (the person's publik plan or balance) or the
 /// person's own key, through `craft-publik`. There is no ArtCraft account and no other cloud
@@ -124,10 +125,18 @@ pub fn run() {
     .plugin(tauri_plugin_http::init())
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_upload::init())
-    .register_uri_scheme_protocol(GATE_SCHEME, move |_context, request| handle_gate_request(&gate_for_protocol, &request))
+    .register_uri_scheme_protocol(GATE_SCHEME, move |context, request| {
+      if request.uri().path() == REPORT_PATH {
+        report_a_bug::open(context.app_handle());
+      }
+      handle_gate_request(&gate_for_protocol, &request)
+    })
+    .on_window_event(report_a_bug::window_event)
     .setup(move |app| {
       let app = app.handle().clone();
       let root = app_data_root_2.clone();
+
+      report_a_bug::setup(&app)?;
 
       // Sign in with publik first. The main window and the start-up tasks follow once the
       // person is signed in (and, the first time, has chosen how the app pays for AI).
@@ -174,6 +183,10 @@ pub fn run() {
     publik_set_own_key_command,
     publik_speech_command,
     publik_transcribe_command,
+    // "Report a Bug".
+    report_a_bug::publik_report,
+    report_a_bug::publik_report_asked,
+    report_a_bug::publik_report_info,
     // Local files, settings, tasks and windows.
     download_directory_reveal_command,
     download_media_file_command,

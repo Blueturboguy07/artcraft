@@ -385,6 +385,7 @@ dependencies = [
  "image",
  "log",
  "memory_store",
+ "objc2 0.6.4",
  "once_cell",
  "os_info",
  "reqwest 0.12.23",

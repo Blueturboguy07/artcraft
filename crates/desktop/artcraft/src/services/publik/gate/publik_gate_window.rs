@@ -30,6 +30,8 @@ pub const GATE_WINDOW_LABEL: &str = "publik-gate";
 pub const GATE_SCHEME: &str = "publik-gate";
 const PRESS_PATH: &str = "/press/";
 const SEQ_PATH: &str = "/seq";
+/// "Report a Bug" on the sign-in page: `lib.rs` opens the report window for it.
+pub const REPORT_PATH: &str = "/report";
 /// How long `/press` waits for the next screen before it answers, so that the page it returns
 /// is the one after the press.
 const PRESS_SETTLE: Duration = Duration::from_millis(300);
@@ -119,7 +121,7 @@ pub fn handle_gate_request(gate: &PublikGate, request: &Request<Vec<u8>>) -> Res
     };
     (slot.seq, body)
   };
-  respond("text/html; charset=utf-8", page_with_poll(&body, seq).into_bytes())
+  respond("text/html; charset=utf-8", page_with_bug(&page_with_poll(&body, seq)).into_bytes())
 }
 
 fn respond(content_type: &str, body: Vec<u8>) -> Response<Vec<u8>> {
@@ -140,6 +142,16 @@ fn page_with_poll(html: &str, seq: u64) -> String {
   match with_refresh.rfind("</body>") {
     Some(at) => format!("{}{script}{}", &with_refresh[..at], &with_refresh[at..]),
     None => format!("{with_refresh}{script}"),
+  }
+}
+
+/// The bug button at the top right: a person who cannot sign in must be able to report that. The press is a `fetch`,
+/// so the page stays (its refresh would otherwise load `/report` again and again).
+fn page_with_bug(html: &str) -> String {
+  let button = r##"<style>.bug{position:fixed;top:16px;right:16px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#2a2a2e;color:#f2f2f2}.bug:focus-visible{outline:2px solid #4f7cff;outline-offset:2px}</style><a class="bug" href="/report" title="Report a Bug" aria-label="Report a Bug" onclick="fetch('/report',{cache:'no-store'});return false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12a4 4 0 0 1 8 0v4a4 4 0 0 1-8 0Z M12 12v8 M9.5 8.3a2.5 2.5 0 0 1 5 0 M8 14H3.5 M20.5 14H16 M8.3 10.8 5 8.5 M15.7 10.8 19 8.5 M8.5 17.8 5.5 20 M15.5 17.8l3 2.2"/></svg></a>"##;
+  match html.rfind("</body>") {
+    Some(at) => format!("{}{button}{}", &html[..at], &html[at..]),
+    None => format!("{html}{button}"),
   }
 }
 
@@ -212,6 +224,7 @@ mod tests {
     assert!(page.contains("href=\"/press/sign_in\""));
     assert!(page.contains("fetch(\"/seq?t=\""));
     assert!(page.contains("http-equiv=\"refresh\""));
+    assert!(page.contains("aria-label=\"Report a Bug\""), "a person who cannot sign in can report that");
     assert_eq!(String::from_utf8_lossy(handle_gate_request(&gate, &request("/seq")).body()), "1");
 
     handle_gate_request(&gate, &request("/press/not_a_button"));

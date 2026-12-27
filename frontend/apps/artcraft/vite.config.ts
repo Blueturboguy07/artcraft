@@ -55,6 +55,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(projectRoot, "app/index.html"),
+        // "Report a Bug" in its own window, for the time before the sign-in.
+        report: resolve(projectRoot, "app/report.html"),
       },
     },
   },
