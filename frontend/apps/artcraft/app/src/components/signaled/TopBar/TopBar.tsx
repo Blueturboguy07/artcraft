@@ -32,6 +32,7 @@ import {
 } from "~/components/generation-feed/desktopMediaActions";
 import { AppsQuickMenu } from "./AppsQuickMenu";
 import { TaskQueue } from "./TaskQueue";
+import { BugButton } from "~/report/BugButton";
 
 interface Props {
   pageName: string;
@@ -232,6 +233,11 @@ export const TopBar = (_props: Props) => {
                   }}
                 />
               </Tooltip>
+
+              {/* On a Mac nothing comes after it, so it keeps 16 px to the edge of the window. */}
+              <BugButton
+                className={`flex h-8 w-8 ${platform === "macos" ? "mr-4" : ""}`}
+              />
             </div>
 
             {isDesktop && platform !== "macos" && (

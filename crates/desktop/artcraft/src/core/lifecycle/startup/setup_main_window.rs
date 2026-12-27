@@ -47,7 +47,8 @@ pub async fn setup_main_window(
 
 #[cfg(target_os = "macos")]
 fn install_macos_app_menu(app: &AppHandle) -> AnyhowResult<()> {
-  use tauri::menu::{Menu, PredefinedMenuItem, Submenu};
+  use crate::services::report_a_bug::{MENU_ID, MENU_TITLE};
+  use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu, HELP_SUBMENU_ID};
 
   let app_submenu = Submenu::with_items(
     app,
@@ -93,7 +94,10 @@ fn install_macos_app_menu(app: &AppHandle) -> AnyhowResult<()> {
     ],
   )?;
 
-  let menu = Menu::with_items(app, &[&app_submenu, &edit_submenu, &window_submenu])?;
+  let report_item = MenuItem::with_id(app, MENU_ID, MENU_TITLE, true, None::<&str>)?;
+  let help_submenu = Submenu::with_id_and_items(app, HELP_SUBMENU_ID, "Help", true, &[&report_item])?;
+
+  let menu = Menu::with_items(app, &[&app_submenu, &edit_submenu, &window_submenu, &help_submenu])?;
   app.set_menu(menu)?;
   Ok(())
 }

@@ -1,7 +1,7 @@
 {
   "name": "artcraft",
   "private": true,
-  "sideEffects": false,
+  "sideEffects": ["./app/src/report/publik-report.js"],
   "type": "module",
   "nx": {
     "name": "artcraft",

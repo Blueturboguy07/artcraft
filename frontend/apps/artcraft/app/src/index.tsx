@@ -7,6 +7,7 @@ import "./styles/tailwind.css";
 import "./styles/base.css";
 import { pageHeight, pageWidth } from "~/signals/global";
 import { SoundManager } from "@storyteller/soundboard";
+import { setupMainWindowReport } from "./report/report";
 
 // publik's build: no account, no session probe, no telemetry and no model listing from a
 // server on launch. The AI step is publik API (or the person's own key), set up through the
@@ -50,6 +51,8 @@ const GlobalSettingsManager = () => {
 
   return null;
 };
+
+setupMainWindowReport();
 
 createRoot(document.getElementById("root")!).render(
   <>
