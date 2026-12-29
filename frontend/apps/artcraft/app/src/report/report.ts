@@ -4,6 +4,7 @@
 import "./publik-report.js";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { usePublikStore } from "@storyteller/provider-setup-modal";
 import { useTabStore } from "~/pages/Stores/TabState";
 
 const pages: string[] = [];
@@ -46,6 +47,15 @@ export function setupMainWindowReport() {
   ]) {
     listen(event, () => PublikReport.note(message)).catch(() => {});
   }
+
+  // The step "Found a bug? Have an idea?", one time. It is the last of the first pages: it waits until the setup card
+  // had its turn (the card opens a moment after the start) and is closed.
+  PublikReport.step({
+    ready: () => {
+      const { status, isSetupOpen } = usePublikStore.getState();
+      return !!status && !status.wants_first_run && !status.owes_first_card && !isSetupOpen;
+    },
+  });
 
   // A menu can ask before this window listens, so it also asks one time now.
   const openIfAsked = () =>
