@@ -4,4 +4,4 @@
 pub const ARTCRAFT_VERSION: &str = "0.42.1";
 
 /// publik's release of this build (the tag without its "v"). A bug report carries it.
-pub const ARTCRAFT_PUBLIK_VERSION: &str = "0.42.1-publik.8";
+pub const ARTCRAFT_PUBLIK_VERSION: &str = "0.42.1-publik.9";
